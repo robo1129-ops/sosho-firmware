@@ -1,0 +1,93 @@
+diff --git a/app/src/ble.c b/app/src/ble.c
+index 0496862..751f6ed 100644
+--- a/app/src/ble.c
++++ b/app/src/ble.c
+@@ -224,6 +224,26 @@ static void update_advertising_callback(struct k_work *work) { update_advertisin
+ 
+ K_WORK_DEFINE(update_advertising_work, update_advertising_callback);
+ 
++/*
++ * Recover without a power cycle: while the host link is down, rebuild the
++ * advertiser instead of trusting the cached advertising_status.
++ */
++#define ADV_WATCHDOG_INTERVAL K_SECONDS(10)
++
++static void adv_watchdog_callback(struct k_work *work) {
++    if (!zmk_ble_active_profile_is_connected()) {
++        int err = bt_le_adv_stop();
++        if (err) {
++            LOG_WRN("Failed to stop advertising (err %d)", err);
++        }
++        advertising_status = ZMK_ADV_NONE;
++        update_advertising();
++    }
++    k_work_reschedule(k_work_delayable_from_work(work), ADV_WATCHDOG_INTERVAL);
++}
++
++static K_WORK_DELAYABLE_DEFINE(adv_watchdog_work, adv_watchdog_callback);
++
+ static void clear_profile_bond(uint8_t profile) {
+     if (bt_addr_le_cmp(&profiles[profile].peer, BT_ADDR_LE_ANY)) {
+         bt_unpair(BT_ID_DEFAULT, &profiles[profile].peer);
+@@ -688,6 +708,7 @@ static void zmk_ble_ready(int err) {
+     }
+ 
+     update_advertising();
++    k_work_schedule(&adv_watchdog_work, ADV_WATCHDOG_INTERVAL);
+ }
+ 
+ static int zmk_ble_complete_startup(void) {
+diff --git a/app/src/hog.c b/app/src/hog.c
+index 557f660..dab0beb 100644
+--- a/app/src/hog.c
++++ b/app/src/hog.c
+@@ -310,11 +310,13 @@ K_MSGQ_DEFINE(zmk_hog_keyboard_msgq, sizeof(struct zmk_hid_keyboard_report_body)
+ void send_keyboard_report_callback(struct k_work *work) {
+     static struct zmk_hid_keyboard_report_body report;
+     static bool pending;
++    static unsigned int stuck_rounds;
+ 
+     while (pending || k_msgq_get(&zmk_hog_keyboard_msgq, &report, K_NO_WAIT) == 0) {
+         struct bt_conn *conn = zmk_ble_active_profile_conn();
+         if (conn == NULL) {
+             pending = false;
++            stuck_rounds = 0;
+             return;
+         }
+ 
+@@ -339,12 +341,24 @@ void send_keyboard_report_callback(struct k_work *work) {
+             k_msleep(10);
+         } while (k_uptime_get() < deadline);
+         if (err == -ENOMEM || err == -EAGAIN || err == -EPERM) {
++            /* A link that stays up but accepts no reports never recovers on
++             * its own. Drop it so that the host reconnects. */
++            if (++stuck_rounds >= 3) {
++                LOG_WRN("Reports stuck (%d), reconnecting", err);
++                pending = false;
++                stuck_rounds = 0;
++                k_msgq_purge(&zmk_hog_keyboard_msgq);
++                bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
++                bt_conn_unref(conn);
++                return;
++            }
+             pending = true;
+             bt_conn_unref(conn);
+             k_work_submit_to_queue(&hog_work_q, work);
+             return;
+         }
+         pending = false;
++        stuck_rounds = 0;
+         if (err == -EPERM) {
+             bt_conn_set_security(conn, BT_SECURITY_L2);
+         } else if (err) {
+@@ -473,8 +487,8 @@ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
+     int err = k_msgq_put(&zmk_hog_mouse_msgq, report, K_NO_WAIT);
+     if (err) {
+         switch (err) {
+-        case -EAGAIN: {
+-            LOG_WRN("Consumer message queue full, popping first message and queueing again");
++        case -ENOMSG: {
++            LOG_WRN("Mouse message queue full, popping first message and queueing again");
+             struct zmk_hid_mouse_report_body discarded_report;
+             k_msgq_get(&zmk_hog_mouse_msgq, &discarded_report, K_NO_WAIT);
+             err = k_msgq_put(&zmk_hog_mouse_msgq, report, K_NO_WAIT);

@@ -85,6 +85,7 @@ try {
     Apply-PatchIfNeeded $zmk (Join-Path $root 'patches\zmk-split-input-stability.patch')
     Apply-PatchIfNeeded $zmk (Join-Path $root 'patches\zmk-studio-ble-connection-lifetime.patch')
     Apply-PatchIfNeeded $zmk (Join-Path $root 'patches\zmk-studio-keyboard-usage-range.patch')
+    Apply-PatchIfNeeded $zmk (Join-Path $root 'patches\zmk-ble-link-recovery.patch')
   }
   $pmw = Join-Path $root 'modules\zmk-pmw3610-driver'
   if (Test-Path $pmw) {

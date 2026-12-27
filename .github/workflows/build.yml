@@ -136,6 +136,7 @@ jobs:
           git -C zmk apply "${GITHUB_WORKSPACE}/patches/zmk-split-input-stability.patch"
           git -C zmk apply "${GITHUB_WORKSPACE}/patches/zmk-studio-ble-connection-lifetime.patch"
           git -C zmk apply "${GITHUB_WORKSPACE}/patches/zmk-studio-keyboard-usage-range.patch"
+          git -C zmk apply "${GITHUB_WORKSPACE}/patches/zmk-ble-link-recovery.patch"
           git -C modules/zmk-pmw3610-driver apply --reverse --check "${GITHUB_WORKSPACE}/patches/pmw3610-battery-report-rate.patch" 2>/dev/null || git -C modules/zmk-pmw3610-driver apply "${GITHUB_WORKSPACE}/patches/pmw3610-battery-report-rate.patch"
           studio_messages_dir="${base_dir}/modules/msgs/zmk-studio-messages"
           git -C "${studio_messages_dir}" reset --hard HEAD
