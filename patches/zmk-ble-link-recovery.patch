@@ -1,8 +1,49 @@
 diff --git a/app/src/ble.c b/app/src/ble.c
-index 0496862..751f6ed 100644
+index 0496862..615bd55 100644
 --- a/app/src/ble.c
 +++ b/app/src/ble.c
-@@ -224,6 +224,26 @@ static void update_advertising_callback(struct k_work *work) { update_advertisin
+@@ -53,11 +53,18 @@ enum advertising_type {
+     ZMK_ADV_CONN,
+ } advertising_status;
+ 
++/* Whether the running advertiser uses the slow (host connected) interval. */
++static bool advertising_is_slow;
++
+ #define CURR_ADV(adv) (adv << 4)
+ 
+ #define ZMK_ADV_CONN_NAME                                                                          \
+     BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN | BT_LE_ADV_OPT_USE_NAME | BT_LE_ADV_OPT_FORCE_NAME_IN_AD,  \
+-                    BT_GAP_ADV_FAST_INT_MIN_2, BT_GAP_ADV_FAST_INT_MAX_2, NULL)
++                    zmk_ble_active_profile_is_connected() ? BT_GAP_ADV_SLOW_INT_MIN              \
++                                                          : BT_GAP_ADV_FAST_INT_MIN_2,           \
++                    zmk_ble_active_profile_is_connected() ? BT_GAP_ADV_SLOW_INT_MAX              \
++                                                          : BT_GAP_ADV_FAST_INT_MAX_2,           \
++                    NULL)
+ 
+ static struct zmk_ble_profile profiles[ZMK_BLE_PROFILE_COUNT];
+ static uint8_t active_profile;
+@@ -172,6 +179,7 @@ bool zmk_ble_profile_is_connected(uint8_t index) {
+         LOG_ERR("Advertising failed to start (err %d)", err);                                      \
+         return err;                                                                                \
+     }                                                                                              \
++    advertising_is_slow = zmk_ble_active_profile_is_connected();                                   \
+     advertising_status = ZMK_ADV_CONN;
+ 
+ int update_advertising(void) {
+@@ -195,6 +203,12 @@ int update_advertising(void) {
+     }
+     LOG_DBG("advertising from %d to %d", advertising_status, desired_adv);
+ 
++    /* Restart when the host link changed, so that the interval follows it. */
++    if (advertising_status == ZMK_ADV_CONN &&
++        advertising_is_slow != zmk_ble_active_profile_is_connected()) {
++        CHECKED_ADV_STOP();
++    }
++
+     switch (desired_adv + CURR_ADV(advertising_status)) {
+     case ZMK_ADV_NONE + CURR_ADV(ZMK_ADV_DIR):
+     case ZMK_ADV_NONE + CURR_ADV(ZMK_ADV_CONN):
+@@ -224,6 +238,26 @@ static void update_advertising_callback(struct k_work *work) { update_advertisin
  
  K_WORK_DEFINE(update_advertising_work, update_advertising_callback);
  
@@ -29,7 +70,7 @@ index 0496862..751f6ed 100644
  static void clear_profile_bond(uint8_t profile) {
      if (bt_addr_le_cmp(&profiles[profile].peer, BT_ADDR_LE_ANY)) {
          bt_unpair(BT_ID_DEFAULT, &profiles[profile].peer);
-@@ -688,6 +708,7 @@ static void zmk_ble_ready(int err) {
+@@ -688,6 +722,7 @@ static void zmk_ble_ready(int err) {
      }
  
      update_advertising();
@@ -38,49 +79,10 @@ index 0496862..751f6ed 100644
  
  static int zmk_ble_complete_startup(void) {
 diff --git a/app/src/hog.c b/app/src/hog.c
-index 557f660..dab0beb 100644
+index 557f660..d0d372f 100644
 --- a/app/src/hog.c
 +++ b/app/src/hog.c
-@@ -310,11 +310,13 @@ K_MSGQ_DEFINE(zmk_hog_keyboard_msgq, sizeof(struct zmk_hid_keyboard_report_body)
- void send_keyboard_report_callback(struct k_work *work) {
-     static struct zmk_hid_keyboard_report_body report;
-     static bool pending;
-+    static unsigned int stuck_rounds;
- 
-     while (pending || k_msgq_get(&zmk_hog_keyboard_msgq, &report, K_NO_WAIT) == 0) {
-         struct bt_conn *conn = zmk_ble_active_profile_conn();
-         if (conn == NULL) {
-             pending = false;
-+            stuck_rounds = 0;
-             return;
-         }
- 
-@@ -339,12 +341,24 @@ void send_keyboard_report_callback(struct k_work *work) {
-             k_msleep(10);
-         } while (k_uptime_get() < deadline);
-         if (err == -ENOMEM || err == -EAGAIN || err == -EPERM) {
-+            /* A link that stays up but accepts no reports never recovers on
-+             * its own. Drop it so that the host reconnects. */
-+            if (++stuck_rounds >= 3) {
-+                LOG_WRN("Reports stuck (%d), reconnecting", err);
-+                pending = false;
-+                stuck_rounds = 0;
-+                k_msgq_purge(&zmk_hog_keyboard_msgq);
-+                bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
-+                bt_conn_unref(conn);
-+                return;
-+            }
-             pending = true;
-             bt_conn_unref(conn);
-             k_work_submit_to_queue(&hog_work_q, work);
-             return;
-         }
-         pending = false;
-+        stuck_rounds = 0;
-         if (err == -EPERM) {
-             bt_conn_set_security(conn, BT_SECURITY_L2);
-         } else if (err) {
-@@ -473,8 +487,8 @@ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
+@@ -473,8 +473,8 @@ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
      int err = k_msgq_put(&zmk_hog_mouse_msgq, report, K_NO_WAIT);
      if (err) {
          switch (err) {
