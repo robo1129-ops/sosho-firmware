@@ -30,6 +30,10 @@
             compatible = "sosho,behavior-runtime-macro";
             #binding-cells = <1>;
         };
+        sosho_tap_dance: sosho_tap_dance {
+            compatible = "sosho,behavior-runtime-tap-dance";
+            #binding-cells = <1>;
+        };
         sosho_encoder: sosho_encoder {
             compatible = "sosho,behavior-encoder";
             #sensor-binding-cells = <2>;

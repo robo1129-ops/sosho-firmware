@@ -6,6 +6,11 @@
 #include <zmk/studio/rpc.h>
 
 #include "sosho_macro_runtime.h"
+#include "sosho_tap_dance.h"
+
+static bool is_tap_dance(uint32_t id) {
+    return id >= SOSHO_TAP_DANCE_RPC_BASE && id < SOSHO_TAP_DANCE_RPC_BASE + SOSHO_MAX_TAP_DANCES;
+}
 
 #define MACRO_RESPONSE(type, ...) ZMK_RPC_RESPONSE(macro, type, __VA_ARGS__)
 
@@ -20,6 +25,17 @@ zmk_studio_Response list_macros(const zmk_studio_Request *req) {
 
 zmk_studio_Response get_macro(const zmk_studio_Request *req) {
     const uint32_t requested_id = req->subsystem.macro.request_type.get_macro;
+    if (is_tap_dance(requested_id)) {
+        zmk_macro_MacroData dance = zmk_macro_MacroData_init_zero;
+        uint16_t size = 0;
+        dance.id = requested_id;
+        if (sosho_tap_dance_get(requested_id - SOSHO_TAP_DANCE_RPC_BASE, dance.data.bytes,
+                                sizeof(dance.data.bytes), &size) < 0) {
+            return macro_error(zmk_macro_ErrorCode_ERROR_NOT_FOUND);
+        }
+        dance.data.size = size;
+        return MACRO_RESPONSE(get_macro, dance);
+    }
     if (requested_id >= SOSHO_MAX_MACROS) {
         return macro_error(zmk_macro_ErrorCode_ERROR_BAD_ARGUMENT);
     }
@@ -40,6 +56,12 @@ zmk_studio_Response get_macro(const zmk_studio_Request *req) {
 zmk_studio_Response set_macro(const zmk_studio_Request *req) {
     const zmk_macro_SetMacroRequest *set_req =
         &req->subsystem.macro.request_type.set_macro;
+    if (is_tap_dance(set_req->id)) {
+        int result = sosho_tap_dance_set(set_req->id - SOSHO_TAP_DANCE_RPC_BASE, set_req->data.bytes,
+                                         set_req->data.size);
+        return result < 0 ? macro_error(zmk_macro_ErrorCode_ERROR_STORAGE)
+                          : MACRO_RESPONSE(set_macro, true);
+    }
     if (set_req->id >= SOSHO_MAX_MACROS || set_req->data.size > SOSHO_MAX_MACRO_PAYLOAD) {
         return macro_error(zmk_macro_ErrorCode_ERROR_BAD_ARGUMENT);
     }
@@ -55,6 +77,11 @@ zmk_studio_Response set_macro(const zmk_studio_Request *req) {
 
 zmk_studio_Response delete_macro(const zmk_studio_Request *req) {
     const uint32_t requested_id = req->subsystem.macro.request_type.delete_macro;
+    if (is_tap_dance(requested_id)) {
+        return sosho_tap_dance_delete(requested_id - SOSHO_TAP_DANCE_RPC_BASE) < 0
+                   ? macro_error(zmk_macro_ErrorCode_ERROR_STORAGE)
+                   : MACRO_RESPONSE(delete_macro, true);
+    }
     if (requested_id >= SOSHO_MAX_MACROS) {
         return macro_error(zmk_macro_ErrorCode_ERROR_BAD_ARGUMENT);
     }

@@ -8,11 +8,11 @@ ELEKIT 无线分体键盘 SO-SHO 的 ZMK 配置。标准配置为右侧 Central�
 
 ## 当前发布版
 
-[包含左右 UF2 的 ZIP（2027-01-03）](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-ble-editor-r-trackball-l-trackpad-20270103.zip)。网页应用也可直接写入。
+[包含左右 UF2 的 ZIP（2027-01-04）](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-tap-dance-r-trackball-l-trackpad-20270104.zip)。网页应用也可直接写入。
 
 | 侧 | 版本 | 内容 |
 |---|---|---|
-| 右 | 2027-01-03 | 连接稳定性、蓝牙键位编辑 |
+| 右 | 2027-01-04 | 连接稳定性、蓝牙键位编辑、多击（Tap Dance） |
 | 左 | 2027-01-02 | 外圈环形滚动 |
 
 ## 左侧触摸板

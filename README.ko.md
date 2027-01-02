@@ -8,11 +8,11 @@ ELEKIT 무선 분할 키보드 SO-SHO용 ZMK 구성입니다. 표준 구성은 �
 
 ## 현재 배포 버전
 
-[좌우 UF2가 든 ZIP(2027-01-03)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-ble-editor-r-trackball-l-trackpad-20270103.zip). 웹 앱에서 바로 쓸 수도 있습니다.
+[좌우 UF2가 든 ZIP(2027-01-04)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-tap-dance-r-trackball-l-trackpad-20270104.zip). 웹 앱에서 바로 쓸 수도 있습니다.
 
 | 쪽 | 버전 | 내용 |
 |---|---|---|
-| 오른쪽 | 2027-01-03 | 연결 안정화, Bluetooth 키맵 편집 |
+| 오른쪽 | 2027-01-04 | 연결 안정화, Bluetooth 키맵 편집, 탭 댄스 |
 | 왼쪽 | 2027-01-02 | 외곽 원형 스크롤 |
 
 ## 왼쪽 트랙패드
