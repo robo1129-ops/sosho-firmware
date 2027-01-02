@@ -1,11 +1,8 @@
-SO-SHO 本地验证固件
+SO-SHO 固件下载
 
-本 ZIP 包含 2026-10-28 在本地构建的六种 UF2 配置。
-通常使用右侧 Central 的 sosho_R_trackball.uf2 和左侧 Peripheral 的
-sosho_L_trackpad.uf2。请使用匹配的一对固件。
+当前版本为 2027-01-02：右侧为 1 月 1 日版，左侧为环形滚动版。
+https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-edge-scroll-r-trackball-l-trackpad-20270102.zip
 
-通过 USB 刷写时，只将右侧进入引导模式。为避免在使用第 3 层时误触进入 UF2，
-出厂键位不绑定物理引导模式按键。引导模式动作仍可在 Web 编辑器的特殊动作面板中选择。
+只用 USB 连接要写入的一侧，按两次复位键，将该侧 UF2 复制到 XIAO-BOOT 驱动器。
 
-运行时休眠、键位和宏写入需要 SO-SHO 扩展 RPC 固件。已确认这些本地构建和 UF2
-生成成功；在 Web 编辑器中看到重新读取一致之前，不声明实机保存成功。
+本文件夹中的其他 ZIP 和 UF2 为旧版本。

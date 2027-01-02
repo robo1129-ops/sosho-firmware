@@ -1,14 +1,8 @@
-SO-SHO locally verified firmware
+SO-SHO firmware download
 
-This ZIP contains six UF2 profiles built locally on 2026-10-28.
-The normal pair is sosho_R_trackball.uf2 for the right Central and
-sosho_L_trackpad.uf2 for the left Peripheral. Flash a matching pair.
+The current release is 2027-01-02: right is the January 1 build, left adds circular edge scrolling.
+https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-edge-scroll-r-trackball-l-trackpad-20270102.zip
 
-For USB flashing, put only the right side into bootloader mode. The factory
-keymap does not bind a physical bootloader key, which prevents accidental UF2
-entry while Layer 3 is active. The bootloader action remains available from the
-Web editor's special-action palette.
+Plug in only the half you are flashing, press reset twice and copy that half's UF2 to the XIAO-BOOT drive.
 
-Runtime sleep, keymap and macro writes require the matching SO-SHO extension RPC
-firmware. These local builds and UF2 generation were verified; physical runtime
-save is not claimed until the Web editor shows a read-back match.
+Other ZIP and UF2 files in this folder are older builds.

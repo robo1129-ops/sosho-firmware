@@ -1,15 +1,12 @@
-# Windows ZMK build helper
+# Windows でのビルド
 
-`build-windows.ps1` は、Windows上でPython/west、CMake、Ninja、Arm GNU Toolchainを使って、SO-SHOの右側Central向けUF2をローカル生成します。Pythonの場所とArm GNU Toolchainのインストール場所は自動検出します。
+日本語 | [English](README.en.md) | [简体中文](README.zh-CN.md) | [한국어](README.ko.md) | [ไทย](README.th.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 
-必要なもの:
+`build-windows.ps1` で、SO-SHOのUF2をローカルで作ります。
 
-- Python 3.10以降
-- `python -m pip install --user west cmake ninja`
-- Arm GNU Toolchain `arm-none-eabi-gcc`
-- Git
+必要なもの: Python 3.10以降、west・CMake・Ninja、Arm GNU Toolchain（`arm-none-eabi-gcc`）、Git
 
-初回はリポジトリのルートで次を実行します。
+リポジトリ直下で実行します。
 
 ```powershell
 python -m pip install --user west cmake ninja
@@ -17,6 +14,4 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\windows-build\build-windows.ps1 -Shield sosho_R_trackball -Clean
 ```
 
-生成物は `build-windows\sosho_R_trackball\zephyr\zmk.uf2` です。書き込み前にWindowsのエクスプローラーで右側XIAOのブートローダードライブを確認してください。このスクリプトは自動書き込みを行いません。
-
-Windows固有の差異でビルドできない場合は、同じ `config/west.yml` とパッチを使うGitHub ActionsのLinuxコンテナビルドをフォールバックにします。UF2が生成されるまで実機へ書き込まないでください。
+出力は `build-windows\<構成名>\zephyr\zmk.uf2` です。自動では書き込みません。2回目以降は `-NoUpdate` で依存関係の更新を省けます。
