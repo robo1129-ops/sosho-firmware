@@ -8,11 +8,11 @@ Change key assignments with the [web keymap editor](https://robo1129-ops.github.
 
 ## Current release
 
-[ZIP with both UF2 files (2027-01-02)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-edge-scroll-r-trackball-l-trackpad-20270102.zip). The web app can also write it directly.
+[ZIP with both UF2 files (2027-01-03)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-ble-editor-r-trackball-l-trackpad-20270103.zip). The web app can also write it directly.
 
 | Half | Version | Change |
 |---|---|---|
-| Right | 2027-01-01 | Link stability |
+| Right | 2027-01-03 | Link stability, keymap editing over Bluetooth |
 | Left | 2027-01-02 | Circular edge scrolling |
 
 ## Left trackpad

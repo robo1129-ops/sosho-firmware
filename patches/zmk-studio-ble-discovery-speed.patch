@@ -1,0 +1,87 @@
+diff --git a/app/src/ble.c b/app/src/ble.c
+index 615bd55..eede0a7 100644
+--- a/app/src/ble.c
++++ b/app/src/ble.c
+@@ -58,12 +58,17 @@ static bool advertising_is_slow;
+ 
+ #define CURR_ADV(adv) (adv << 4)
+ 
++/* Advertising while the host is connected serves the web editor: often enough
++ * for a browser's device list, still far lighter than the reconnect rate. */
++#define SOSHO_ADV_LINKED_INT_MIN 0x0140 /* 200 ms */
++#define SOSHO_ADV_LINKED_INT_MAX 0x0190 /* 250 ms */
++
+ #define ZMK_ADV_CONN_NAME                                                                          \
+-    BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN | BT_LE_ADV_OPT_USE_NAME | BT_LE_ADV_OPT_FORCE_NAME_IN_AD,  \
+-                    zmk_ble_active_profile_is_connected() ? BT_GAP_ADV_SLOW_INT_MIN              \
+-                                                          : BT_GAP_ADV_FAST_INT_MIN_2,           \
+-                    zmk_ble_active_profile_is_connected() ? BT_GAP_ADV_SLOW_INT_MAX              \
+-                                                          : BT_GAP_ADV_FAST_INT_MAX_2,           \
++    BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN,                                                            \
++                    zmk_ble_active_profile_is_connected() ? SOSHO_ADV_LINKED_INT_MIN               \
++                                                          : BT_GAP_ADV_FAST_INT_MIN_2,             \
++                    zmk_ble_active_profile_is_connected() ? SOSHO_ADV_LINKED_INT_MAX               \
++                                                          : BT_GAP_ADV_FAST_INT_MAX_2,             \
+                     NULL)
+ 
+ static struct zmk_ble_profile profiles[ZMK_BLE_PROFILE_COUNT];
+@@ -82,6 +87,17 @@ static struct bt_data zmk_ble_ad[] = {
+     BT_DATA_BYTES(BT_DATA_UUID16_SOME, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL), /* HID Service */
+                   BT_UUID_16_ENCODE(BT_UUID_BAS_VAL)                        /* Battery Service */
+                   ),
++    BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1),
++};
++
++/* The name is repeated in the scan response: Chrome on Windows listed the
++ * keyboard as an unknown device when the response carried no name. */
++static struct bt_data zmk_ble_sd[] = {
++    BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1),
++#if IS_ENABLED(CONFIG_ZMK_STUDIO_TRANSPORT_BLE_DIRECT_WEB)
++    BT_DATA_BYTES(BT_DATA_UUID128_ALL,
++                  BT_UUID_128_ENCODE(0x00000000, 0x0196, 0x6107, 0xc967, 0xc5cfb1c2482a)),
++#endif
+ };
+ 
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+@@ -174,7 +190,8 @@ bool zmk_ble_profile_is_connected(uint8_t index) {
+     advertising_status = ZMK_ADV_DIR;
+ 
+ #define CHECKED_OPEN_ADV()                                                                         \
+-    err = bt_le_adv_start(ZMK_ADV_CONN_NAME, zmk_ble_ad, ARRAY_SIZE(zmk_ble_ad), NULL, 0);         \
++    err = bt_le_adv_start(ZMK_ADV_CONN_NAME, zmk_ble_ad, ARRAY_SIZE(zmk_ble_ad), zmk_ble_sd,     \
++                          ARRAY_SIZE(zmk_ble_sd));                                                 \
+     if (err) {                                                                                     \
+         LOG_ERR("Advertising failed to start (err %d)", err);                                      \
+         return err;                                                                                \
+diff --git a/app/src/studio/gatt_rpc_transport.c b/app/src/studio/gatt_rpc_transport.c
+index 67642b9..858cb2e 100644
+--- a/app/src/studio/gatt_rpc_transport.c
++++ b/app/src/studio/gatt_rpc_transport.c
+@@ -177,15 +177,10 @@ BT_GATT_SERVICE_DEFINE(
+                     : (BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT)));
+ 
+ static uint16_t get_notify_size_for_conn(struct bt_conn *conn) {
+-    uint16_t notify_size = 23; // Default MTU size unless negotiated higher
+-    struct bt_conn_info conn_info;
+-    if (conn && bt_conn_get_info(conn, &conn_info) >= 0) {
+-        notify_size = conn_info.le.data_len->tx_max_len;
+-    }
+-
+-    /* ATT indications carry at most MTU - 3 bytes, not the LL data length. */
++    /* ATT indications carry up to MTU - 3 bytes; L2CAP fragments them into
++     * link packets, so the link data length does not limit the chunk. */
+     uint16_t mtu = conn ? bt_gatt_get_mtu(conn) : 23;
+-    return MIN(notify_size, mtu > 3 ? mtu - 3 : 20);
++    return mtu > 3 ? mtu - 3 : 20;
+ }
+ 
+ static void refresh_notify_size(void) {
+@@ -211,7 +206,7 @@ static int gatt_stop_rx(void) {
+     return 0;
+ }
+ 
+-static uint8_t indicate_buffer[27];
++static uint8_t indicate_buffer[244];
+ 
+ static void indicate_cb(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err);
+ 

@@ -8,11 +8,11 @@
 
 ## รุ่นที่เผยแพร่
 
-[ZIP รวม UF2 ทั้งสองด้าน (2027-01-02)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-edge-scroll-r-trackball-l-trackpad-20270102.zip) หรือเขียนโดยตรงจากเว็บแอป
+[ZIP รวม UF2 ทั้งสองด้าน (2027-01-03)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-ble-editor-r-trackball-l-trackpad-20270103.zip) หรือเขียนโดยตรงจากเว็บแอป
 
 | ด้าน | รุ่น | เนื้อหา |
 |---|---|---|
-| ขวา | 2027-01-01 | เสถียรภาพการเชื่อมต่อ |
+| ขวา | 2027-01-03 | เสถียรภาพการเชื่อมต่อ, แก้ไขคีย์แมปผ่าน Bluetooth |
 | ซ้าย | 2027-01-02 | เลื่อนหน้าด้วยการวนรอบขอบ |
 
 ## แทร็กแพดซ้าย

@@ -8,11 +8,11 @@ Die Tastenbelegung ändert man im [Web-Editor](https://robo1129-ops.github.io/so
 
 ## Aktuelle Version
 
-[ZIP mit beiden UF2-Dateien (2027-01-02)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-edge-scroll-r-trackball-l-trackpad-20270102.zip). Die Web-App kann sie auch direkt schreiben.
+[ZIP mit beiden UF2-Dateien (2027-01-03)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-ble-editor-r-trackball-l-trackpad-20270103.zip). Die Web-App kann sie auch direkt schreiben.
 
 | Hälfte | Version | Änderung |
 |---|---|---|
-| Rechts | 2027-01-01 | Stabilere Verbindung |
+| Rechts | 2027-01-03 | Stabilere Verbindung, Keymap-Bearbeitung per Bluetooth |
 | Links | 2027-01-02 | Kreisförmiges Scrollen am Rand |
 
 ## Linkes Trackpad

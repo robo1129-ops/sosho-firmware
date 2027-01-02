@@ -8,11 +8,11 @@ Cambie las teclas con el [editor web](https://robo1129-ops.github.io/sosho/).
 
 ## Versión actual
 
-[ZIP con los dos UF2 (2027-01-02)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-edge-scroll-r-trackball-l-trackpad-20270102.zip). La aplicación web también puede escribirlo.
+[ZIP con los dos UF2 (2027-01-03)](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-ble-editor-r-trackball-l-trackpad-20270103.zip). La aplicación web también puede escribirlo.
 
 | Mitad | Versión | Cambio |
 |---|---|---|
-| Derecha | 2027-01-01 | Estabilidad de la conexión |
+| Derecha | 2027-01-03 | Estabilidad de la conexión, edición del mapa por Bluetooth |
 | Izquierda | 2027-01-02 | Desplazamiento circular por el borde |
 
 ## Trackpad izquierdo

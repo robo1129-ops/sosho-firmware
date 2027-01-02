@@ -8,11 +8,11 @@
 
 ## 配布中の版
 
-[左右のUF2をまとめたZIP（2027-01-02）](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-edge-scroll-r-trackball-l-trackpad-20270102.zip) ／ Webアプリからの直接書き込みにも対応しています。
+[左右のUF2をまとめたZIP（2027-01-03）](https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-ble-editor-r-trackball-l-trackpad-20270103.zip) ／ Webアプリからの直接書き込みにも対応しています。
 
 | 側 | 版 | 内容 |
 |---|---|---|
-| 右 | 2027-01-01 | 接続の安定化 |
+| 右 | 2027-01-03 | 接続の安定化、Bluetoothでのキーマップ編集 |
 | 左 | 2027-01-02 | 外周スクロール |
 
 ## 左トラックパッド
