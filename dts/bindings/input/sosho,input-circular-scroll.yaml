@@ -1,0 +1,9 @@
+description: SO-SHO circular (edge) scrolling for an absolute-mode Cirque Pinnacle
+
+compatible: "sosho,input-circular-scroll"
+
+properties:
+  source:
+    type: phandle
+    required: true
+    description: The Pinnacle input device, configured with data-mode = "absolute"

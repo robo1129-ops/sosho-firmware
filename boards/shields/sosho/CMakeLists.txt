@@ -30,3 +30,8 @@ if (NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     "${SOSHO_SOURCE_DIR}/sosho_behavior_macro.c"
   )
 endif()
+
+target_sources_ifdef(CONFIG_DT_HAS_SOSHO_INPUT_CIRCULAR_SCROLL_ENABLED app PRIVATE
+  "${SOSHO_SOURCE_DIR}/sosho_circular_scroll_core.c"
+  "${SOSHO_SOURCE_DIR}/sosho_circular_scroll.c"
+)

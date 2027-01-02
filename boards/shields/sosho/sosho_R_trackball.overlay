@@ -45,10 +45,8 @@
 &glidepoint_split { status = "okay"; };
 &glidepoint_split_listener {
     status = "okay";
-    /* The left peripheral uses the official relative path. Keep raw
-     * BTN_TOUCH events so the normal ZMK pointing listener can generate a
-     * reliable primary click. Right-click/edge-scroll gesture processors
-     * are intentionally not part of the release profile. */
+    /* The left peripheral resolves pointer, edge scroll and tap gestures
+     * itself and sends ordinary relative, wheel and button events. */
     input-processors = <&sosho_runtime_scaler>;
 };
 

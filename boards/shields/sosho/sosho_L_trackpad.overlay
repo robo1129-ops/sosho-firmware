@@ -4,19 +4,23 @@
 &glidepoint {
     status = "okay";
     invert-x;
-    /* Keep the driver's default vertical direction; the current hardware
-     * reports vertical motion in the expected host direction. */
-    /* Use the official Pinnacle relative path.  It emits REL_X/REL_Y and
-     * BTN_TOUCH in the order expected by ZMK's split input listener.  The
-     * previous absolute-coordinate path depended on a custom X/Y/Z frame
-     * state machine; when the touch controller or split link delivered a
-     * frame without the expected pressure transition, every movement was
-     * suppressed and the pad appeared dead. */
-    data-mode = "relative";
-    primary-tap-enable;
-    sensitivity = "1x";
+    /* In absolute mode Y runs opposite to the screen on this hardware. */
+    invert-y;
+    /* Edge scrolling needs finger positions, so read absolute samples. Taps
+     * are then recognised by the circular scroll device below. */
+    data-mode = "absolute";
+    /* Report "finger lifted" packets; the default of 0 sends none. */
+    idle-packets-count = <5>;
+    /* 1x is the most sensitive and also picks up a hovering finger. */
+    sensitivity = "2x";
+};
+/ {
+    circular_scroll: circular_scroll {
+        compatible = "sosho,input-circular-scroll";
+        source = <&glidepoint>;
+    };
 };
 &glidepoint_split {
     status = "okay";
-    device = <&glidepoint>;
+    device = <&circular_scroll>;
 };
